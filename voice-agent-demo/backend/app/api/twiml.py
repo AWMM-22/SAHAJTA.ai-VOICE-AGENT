@@ -23,12 +23,8 @@ async def twiml_voice():
 def _get_twiml_response() -> str:
     voice_provider = settings.voice_provider.lower() if settings.voice_provider else ""
 
-    if voice_provider in ("elevenlabs", "vapi") and voice_agent_service.is_ready():
+    if voice_provider in ("elevenlabs", "vapi", "pipecat_sarvam") and voice_agent_service.is_ready():
         try:
-            # When the call is already configured through /api/calls, the
-            # TwiML is generated per-call. This endpoint serves as a fallback
-            # to return a basic TwiML that connects to the provider or a
-            # placeholder message if the agent is not configured.
             provider = voice_agent_service.get_provider()
             session = provider.create_session(
                 system_prompt=_load_prompt_fallback(),

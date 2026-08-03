@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { createLead } from '../services/api'
+import { createLead, initiateCall } from '../services/api'
 import type { LeadApiResponse, ApiError } from '../types'
 
 interface UseLeadSubmitReturn {
@@ -22,6 +22,9 @@ export function useLeadSubmit(): UseLeadSubmitReturn {
     try {
       const result = await createLead({ phone })
       setResponse(result)
+      if (result.data?.id) {
+        await initiateCall(result.data.id)
+      }
     } catch (err) {
       const apiError = err as ApiError
       const msg = apiError.errors?.[0] || apiError.message || 'An unexpected error occurred'

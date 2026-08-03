@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     public_base_url: str = "http://localhost:8000"
 
-    voice_provider: str = "elevenlabs"
+    voice_provider: str = "pipecat_sarvam"
     voice_agent_id: str = ""
     elevenlabs_api_key: str = ""
     vapi_api_key: str = ""
@@ -26,6 +26,15 @@ class Settings(BaseSettings):
     max_call_duration: int = 90
     temperature: float = 0.7
     max_response_tokens: int = 200
+
+    sarvam_api_key: str = ""
+    pipecat_ws_url: str = "ws://localhost:8765"
+    pipecat_server_port: int = 7860
+    pipecat_stt_provider: str = "sarvam"
+    pipecat_llm_provider: str = "sarvam"
+    pipecat_tts_provider: str = "sarvam"
+    pipecat_llm_model: str = "sarvam-105b"
+    pipecat_reasoning_effort: str = "low"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 

@@ -21,6 +21,38 @@ class VoiceProvider(ABC):
         pass
 
 
+class PipecatSarvamProvider(VoiceProvider):
+    def get_provider_name(self) -> str:
+        return "pipecat_sarvam"
+
+    def create_session(self, system_prompt: str, to_phone: str) -> dict:
+        session_id = f"session_{to_phone}_{int(__import__('time').time())}"
+        logger.info(f"Pipecat Sarvam session created: session_id={session_id}, phone={to_phone}")
+        return {
+            "session_id": session_id,
+            "provider": "pipecat_sarvam",
+            "system_prompt": system_prompt,
+            "to_phone": to_phone,
+        }
+
+    def get_twiml(self, session_data: dict) -> str:
+        ws_url = settings.pipecat_ws_url
+        if not ws_url:
+            raise RuntimeError("PIPECAT_WS_URL is not configured. Set it to your ngrok WebSocket URL (e.g., wss://xxx.ngrok-free.app/ws)")
+        
+        session_id = session_data["session_id"]
+        return f"""<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+    <Connect>
+        <Stream url="{ws_url}?session_id={session_id}">
+            <Parameter name="session_id" value="{session_id}"/>
+            <Parameter name="system_prompt" value="{session_data.get('system_prompt', '')}"/>
+            <Parameter name="to_phone" value="{session_data.get('to_phone', '')}"/>
+        </Stream>
+    </Connect>
+</Response>"""
+
+
 class ElevenLabsProvider(VoiceProvider):
     def get_provider_name(self) -> str:
         return "elevenlabs"
@@ -174,8 +206,10 @@ def create_voice_provider() -> VoiceProvider:
         return ElevenLabsProvider()
     elif provider_name == "vapi":
         return VapiProvider()
+    elif provider_name == "pipecat_sarvam":
+        return PipecatSarvamProvider()
     else:
         logger.warning(
-            f"Unknown voice provider '{provider_name}', falling back to elevenlabs"
+            f"Unknown voice provider '{provider_name}', falling back to pipecat_sarvam"
         )
-        return ElevenLabsProvider()
+        return PipecatSarvamProvider()

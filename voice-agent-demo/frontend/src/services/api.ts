@@ -28,4 +28,15 @@ export async function createLead(data: LeadCreateRequest): Promise<LeadApiRespon
   return response.data
 }
 
+export interface CallApiResponse {
+  success: boolean
+  call_sid: string
+  status: string
+}
+
+export async function initiateCall(leadId: string): Promise<CallApiResponse> {
+  const response = await api.post<CallApiResponse>('/api/calls', { lead_id: leadId })
+  return response.data
+}
+
 export default api
